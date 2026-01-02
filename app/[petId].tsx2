@@ -1,0 +1,20 @@
+   import { getPetById } from '../api/pets'; 
+   
+const [pet, setPet] = useState(null);
+const [loading, setLoading] = useState(true);
+
+useEffect(() => {
+  const fetchPet = async () => {
+    try {
+      const data = await getPetById(id); // 'id' comes from route params
+      setPet(data);
+      setLoading(false);
+    } catch (error) {
+      console.log('Error fetching pet:', error);
+      setLoading(false);
+    }
+  };
+  
+  fetchPet();
+}, [id]);
+

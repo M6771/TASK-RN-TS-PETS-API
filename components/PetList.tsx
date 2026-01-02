@@ -5,14 +5,33 @@ import {
   TextInput,
   TouchableOpacity,
 } from "react-native";
-import React, { useState } from "react";
-import pets, { Pet } from "@/data/pets";
+import React, { useState, useEffect } from "react";
+import { getAllPets } from "@/app/API/pets";
+import { Pet } from "@/data/pets";
 import PetItem from "./PetItem";
 
 const PetList = () => {
   const [search, setSearch] = useState("");
   const [type, setType] = useState("");
-  const [displayPets, setDisplayPets] = useState(pets);
+  const [pets, setPets] = useState<Pet[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [displayPets, setDisplayPets] = useState<Pet[]>([]);
+
+  useEffect(() => {
+    const fetchPets = async () => {
+      try {
+        const data = await getAllPets();
+        setPets(data);
+        setDisplayPets(data);
+        setLoading(false);
+      } catch (error) {
+        console.log("Error fetching pets:", error);
+        setLoading(false);
+      }
+    };
+
+    fetchPets();
+  }, []);
 
   const petList = displayPets
     .filter((pet: Pet) => pet.name.toLowerCase().includes(search.toLowerCase()))
@@ -68,7 +87,7 @@ const PetList = () => {
       </ScrollView>
 
       {/* Pet List */}
-      {petList}
+      {loading ? <Text>Loading pets...</Text> : petList}
     </ScrollView>
   );
 };
